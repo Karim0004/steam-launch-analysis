@@ -28,3 +28,32 @@ What the data can't say: it only has games that were still on the store when it 
 10. Several columns only exist after launch or are empty: the estimated owners in bands (24,579 at "0 - 0"), peak players, playtime, recommendations and Metacritic (4,258 games have a score). Movies is empty in every row and Score rank has 40 values.
 11. 8,139 names contain "playtest" and none of them has a review. 8,282 games have neither genres nor a description, and almost no reviews (the most is 139). The 50-review rule drops both groups anyway.
 12. The developers with the most games are EroticGamesClub (232) and the interactive fiction label Choice of Games (180), with Hosted Games (119) further down. A developer's earlier releases are planned as a feature, so these large catalogues need a look in the cleaning step.
+
+## Cleaning, 29 Nov 2026
+
+`load_games()` in src/data.py returns 115,850 games and 53 columns. 30,201 of them have 50 or more reviews and get a label, and 55.2% of those are well reviewed.
+
+Rows dropped (the groups overlap, and 10,005 rows go in total):
+
+1. 4 games dated after 2 Mar 2026, the last day with more than one release. These are planned dates, the latest being 1 Dec 2026.
+2. 8,423 games with no genres. Most of them have no store page at all, but 83 have 50 or more reviews and some are big: Middle-earth: Shadow of Mordor has 83,849 positive reviews, and Oblivion is there too. The scrape missed their store data, and without genres there's nothing to describe them with, so the 83 are lost from the labelled games.
+3. 8,139 playtests, none of them with a review.
+4. 1,566 programs, where every genre is a software one (Utilities, Video Production, Animation & Modeling and so on) and none is a game genre. 340 of them have 50 or more reviews, Soundpad, Blender, Source Filmmaker and Godot among them. The question is about games.
+
+Columns:
+
+5. Flags for 12 genres (Indie and Early Access included) and for 11 categories: single-player, multi-player, co-op, PvP, Steam Cloud, full and partial controller support, leaderboards, Workshop, in-app purchases and VR only.
+6. Languages and full audio languages are counts. The list is stored as text, and one language is written as K'iche' without its opening quote, which stops the text being read as a Python list, so the count is the number of commas plus one. One game has "Hungarian,Polish" as a single entry, and the comma count gets that right as two languages.
+7. `self_published` is True when a developer is also a publisher. That's 75.8% of all games and 63.9% of the labelled ones.
+8. `developer_games_before` counts the same developer's games released on an earlier day, so two games out on the same day don't count each other. Choice of Games released two Heroes Rise games on 17 Jun 2014, and both get 0. It matches on the full developer text, since names like "KOEI TECMO GAMES CO., LTD." have commas in them, and games with no developer get 0. For labelled games the median is 0, the mean 2.2 and the highest 166.
+9. `screenshots` and `about_words` (the words in About the game) describe the store page. The medians are 7 screenshots and 177 words.
+10. Genres, categories and tags also stay as text for the EDA. `positive_share` is empty for games with no reviews, and `well_reviewed` is empty for unlabelled games.
+
+Leakage list, meaning columns that are only known after launch or have changed since:
+
+11. Left out because they describe how the game did: estimated owners, peak players, playtime, recommendations, the Metacritic and user scores, score rank and the reviews text.
+12. Steam Trading Cards. 30.3% of labelled games have them against 2.2% of the rest. Valve only allows cards once a game has sold enough, so the flag says the game sold. Left out.
+13. DLC count. 32.7% of labelled games have DLC against 8.4% of the rest, and most DLC comes after a game has done well. Discount is the discount on the day the data was collected (32.4% of games were on sale). Both left out.
+14. Family Sharing is on 78.4% of games, so it barely separates them. Left out.
+15. Tags. Players add them, and they're missing for 44.6% of games under 50 reviews. Kept for the EDA only.
+16. Kept, with a warning: price, achievements, screenshots, the description, languages, platforms and genres are as they were in March 2026, not at launch. A studio can change any of them later, and a game that sells has more reason to add languages and Mac or Linux versions. Early Access is also the status on that day, so a game that has left early access counts as a full release. The test in step 4 therefore compares games still in early access with the rest.
