@@ -57,3 +57,19 @@ Leakage list, meaning columns that are only known after launch or have changed s
 14. Family Sharing is on 78.4% of games, so it barely separates them. Left out.
 15. Tags. Players add them, and they're missing for 44.6% of games under 50 reviews. Kept for the EDA only.
 16. Kept, with a warning: price, achievements, screenshots, the description, languages, platforms and genres are as they were in March 2026, not at launch. A studio can change any of them later, and a game that sells has more reason to add languages and Mac or Linux versions. Early Access is also the status on that day, so a game that has left early access counts as a full release. The test in step 4 therefore compares games still in early access with the rest.
+
+## EDA, 29 Nov 2026
+
+The charts are in notebooks/03_eda.ipynb and reports/figures. Rates are for the 30,201 labelled games, where 55.2% are well reviewed.
+
+1. Releases went from 1,487 in 2014 to 21,462 in 2025, but the number of games reaching 50 reviews stayed between about 2,400 and 3,200 a year from 2016 to 2024. From 2011 to 2014 over 90% of games got there, and by 2024 it was 17.9%.
+2. The well-reviewed rate went the other way, from 38.8% for 2014 games to 67.4% for 2024. The games that reach 50 reviews are a smaller and better group every year. So the release year goes into the models, the test set will have a higher rate than train, and 2025 games (7.0% reached 50) stay out of the split as planned.
+3. Review counts run from one to 8.8 million (Counter-Strike 2), and the median positive share is 82.1%, just above the 80% line. That's why the classes are close to even.
+4. Price: the best band is 5 to 9.99 at 63.1%. Free games are at 47.9% and the 106 games at 40 or more at 44.3%, with under 5 at 52.9% in between.
+5. Genre: massively multiplayer is far below everything else at 21.0%. Early access (43.9%), free to play, sports, racing, strategy and simulation are all under 50%, and only casual (58.8%), adventure and indie are above the overall rate.
+6. The yes or no features with the biggest gaps are in-app purchases (28.2% against 56.3%) and single-player (games without it are at 32.2%). Steam Cloud, full controller support, Linux and Mac are 9 to 16 points above the games without them, and games without English are at 65.6%, about 11 points above the rest.
+7. Several of those features also change which games reach 50 reviews. 42.9% of Steam Cloud games and 39.4% of Mac games get there, against 20% to 23% without, so some of their higher rate may come from bigger or more polished games. That's a reason to read the step 4 tests and the step 6 coefficients as associations only. Self-published games reach 50 reviews less often (22.0% against 38.8%) but do a little better once they do (56.9% against 52.4%).
+8. The rate rises slowly with the number of languages (53.4% for one or none up to 64.6% for 20 or more) and is higher once there are any achievements (46.6% with none, 56% to 59% with some). The description length, the number of screenshots and the release month barely matter.
+9. A developer's second game does better than a first, 57.3% against 54.0%, but the rate doesn't keep rising with more games, and 59% of labelled games are a developer's first. Developers with many labelled games range from 0% (Ripknot Systems, 45 games) to 81.2% (Kairosoft, 48), so the developer matters, but the count of earlier games only picks up part of it.
+10. Outliers: 240 games have 100,000 reviews or more and 83.3% are well reviewed. A few big games carry an old date, such as Counter-Strike 2, which is dated 2012 like the game it replaced. Price needs a cap or bands because of games like the five at 199.99 with 51 to 66 reviews each.
+11. Tags (not used in the models): survival, crafting, open world and PvP sit at 42% to 46%, and tags about tone and art style (emotional, romance, hand-drawn, cute, visual novel) at 73% to 79%.
