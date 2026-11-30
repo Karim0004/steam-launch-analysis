@@ -14,9 +14,11 @@ def build_features(df):
     """The model inputs, all things a studio sets before launch. Every column is a number or a 0/1 flag.
 
     Price goes in as bands with under 5 as the reference, since the EDA showed the rate going up and then down with price.
+    The well-reviewed rate dips in 2014 and rises after it, so games from before 2014 get a flag next to the year.
     """
     X = pd.DataFrame(index=df.index)
     X["year"] = df["year"]
+    X["before_2014"] = (df["year"] < 2014).astype(int)
     X["free"] = (df["price"] == 0).astype(int)
     X["price_5_to_10"] = df["price"].between(5, 9.99).astype(int)
     X["price_10_to_20"] = df["price"].between(10, 19.99).astype(int)
