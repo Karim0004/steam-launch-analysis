@@ -10,6 +10,8 @@ DATA_PATH = DATA_DIR / "games.parquet"
 LAST_DATE = "2026-03-02"
 MIN_REVIEWS = 50
 WELL_REVIEWED = 0.8
+LAST_TRAIN_YEAR = 2023
+TEST_YEAR = 2024
 
 GAME_GENRES = [
     "Action", "Adventure", "Casual", "RPG", "Simulation",
@@ -136,3 +138,14 @@ def load_games(path=DATA_PATH):
     df["labelled"] = df["reviews"] >= MIN_REVIEWS
     df["well_reviewed"] = (df["positive_share"] >= WELL_REVIEWED).astype("Int8").where(df["labelled"])
     return df
+
+
+def time_split(df):
+    """Split the labelled games by release year: train up to 2023, test on 2024.
+
+    Games from 2025 on are left out, since most of them had under a year to collect 50 reviews.
+    """
+    labelled = df[df["labelled"]]
+    train = labelled[labelled["year"] <= LAST_TRAIN_YEAR]
+    test = labelled[labelled["year"] == TEST_YEAR]
+    return train, test

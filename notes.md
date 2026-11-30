@@ -92,3 +92,20 @@ notebooks/04_hypothesis_tests.ipynb, on the 30,201 labelled games. The significa
 4. The assumptions hold. The groups are different games, the t-test is Welch's since the variances differ (0.174 and 0.152 standard deviation), the Mann-Whitney test agrees with it (p about 6 x 10^-36), and the smallest expected count in the chi-square tables is 515.
 5. Release year changes every difference. The early access gap shrinks from 10.4 points for 2014 to 2018 games to 3.9 for 2022 to 2024. The Mac and Linux gaps are 12 to 18 points inside each year group from 2014 on, bigger than overall, because those versions were more common in the older years when fewer games were well reviewed. Free games fall further behind from 2022 (12.6 points), and in-app purchases are 31 to 38 points behind from 2019.
 6. None of this shows cause. Mac and Linux versions may come from studios with more money, and those games also reach 50 reviews more often. The regression in step 6 puts the features and the year in together.
+
+## Split, 30 Nov 2026
+
+`time_split()` in src/data.py, checked in notebooks/05_split.ipynb. Train is the labelled games released up to 31 Dec 2023, test the ones from 2024, and later games are left out.
+
+| | Games | Released | Well reviewed |
+| --- | --- | --- | --- |
+| Train | 25,502 | 30 Jun 1997 to 31 Dec 2023 | 52.8% |
+| Test | 3,192 | 1 Jan 2024 to 31 Dec 2024 | 67.4% |
+
+1. 2024 games had time to collect reviews. 17.9% reached 50 against 20.2% of 2023 games, and every month of 2024 is between 14.9% and 20.0%, so the end of the year isn't short of labels.
+2. 2025 can't be used. January to May 2025 games reached 50 reviews 13.5% to 18.3% of the time, then it drops to 1% to 2% from June. A month's difference in release date can't explain that, so the review counts for the later games were most likely taken soon after they came out. The counts in the file aren't all from the same day.
+3. Test is 14.6 points more often well reviewed than train, following the rise from 56.9% for 2019 to 63.6% for 2023. A model fitted on train will predict too few well-reviewed games in 2024. ROC-AUC isn't affected, but precision, recall and F1 at a fixed threshold are, so the threshold gets checked again in step 9.
+4. The release year is a feature, and 2024 is outside the years in train. A linear model carries the year's trend on into 2024, but a tree treats every game after its last split point the same way and can't follow the trend further. That's something to compare in step 8.
+5. 8 test games share a name with a train game. Only one is the same developer (Tank Operations: European Campaign, 2013 and 2024), and the rest are different games with common names, so they stay in.
+6. 33.7% of test games are from a developer with a game in train, and they're well reviewed about as often as the rest (66.9% against 67.7%). `developer_games_before` only counts earlier days, so it doesn't see the future.
+7. The 2024 mix is different: fewer free games (5.7% against 14.6%), a higher mean price (8.08 against 4.86), more early access (11.2% against 6.4%), more Steam Cloud and controller support, and fewer Mac and Linux versions (17.1% and 11.2% against 29.9% and 20.0%).
