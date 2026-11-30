@@ -109,3 +109,36 @@ notebooks/04_hypothesis_tests.ipynb, on the 30,201 labelled games. The significa
 5. 8 test games share a name with a train game. Only one is the same developer (Tank Operations: European Campaign, 2013 and 2024), and the rest are different games with common names, so they stay in.
 6. 33.7% of test games are from a developer with a game in train, and they're well reviewed about as often as the rest (66.9% against 67.7%). `developer_games_before` only counts earlier days, so it doesn't see the future.
 7. The 2024 mix is different: fewer free games (5.7% against 14.6%), a higher mean price (8.08 against 4.86), more early access (11.2% against 6.4%), more Steam Cloud and controller support, and fewer Mac and Linux versions (17.1% and 11.2% against 29.9% and 20.0%).
+
+## Linear regression, 30 Nov 2026
+
+notebooks/06_linear_regression.ipynb. OLS from statsmodels on the positive share in points (0 to 100) for the 25,502 train games, with the features from `build_features()` in the new src/features.py: price bands with under 5 as the reference, 28 genre, platform and category flags, mature rating, first game, achievements, and the log of languages, screenshots and description words. The year goes in as one dummy per year (2013 and earlier as one group). The test games aren't used.
+
+R² is 0.175 (adjusted 0.173). The features explain about a sixth of the variation in the positive share, so most of how a game is received isn't on its store page.
+
+| Feature | Coefficient (points) | 95% CI | Plain difference on train |
+| --- | --- | --- | --- |
+| Early access | -4.9 | -5.7 to -4.0 | -6.3 |
+| Massively multiplayer | -4.4 | -5.7 to -3.2 | |
+| In-app purchases | -4.1 | -5.1 to -3.1 | -7.6 |
+| Simulation | -3.5 | -4.0 to -3.1 | |
+| English | -2.4 | -3.5 to -1.3 | -2.9 |
+| Price 5 to 9.99 (against under 5) | +2.3 | 1.9 to 2.8 | |
+| Price 40 and up | -5.4 | -9.5 to -1.3 | |
+| Free | +1.3 | 0.5 to 2.2 | -1.9 |
+| Mac | +3.1 | 2.6 to 3.6 | +3.8 |
+| Linux | +1.7 | 1.2 to 2.2 | +3.8 |
+| Full controller support | +2.9 | 2.5 to 3.4 | |
+| Steam Workshop | +3.9 | 3.2 to 4.7 | |
+| Steam Cloud | +4.0 | 3.6 to 4.4 | +6.3 |
+| VR only | +4.1 | 3.2 to 5.0 | |
+
+1. Holding the year and the other features fixed, early access, MMO, in-app purchases and simulation are the biggest negatives, and Steam Cloud, VR only, Workshop, Mac and controller support the biggest positives. Prices from 5 to 20 are 2.2 to 2.3 points above under 5.
+2. Most gaps shrink once the other features are in, Linux from +3.8 to +1.7 and in-app purchases from -7.6 to -4.1. Free games turn around, from 1.9 points lower to 1.3 higher, so the lower share of free games comes with the kinds of games that are free (multiplayer, MMO, in-app purchases), not with the price itself.
+3. The description length, the number of languages and whether it's the developer's first game make no clear difference (intervals across zero). Co-op, indie, mature and the 20 to 40 price band don't either.
+4. Multicollinearity: the highest VIF is 3.38 (multi-player, which overlaps with PvP and co-op), then free and Free To Play at 2.77 and 2.70. All under 5, so every feature stays.
+5. Linearity: with the year as one number R² is 0.143 and the residuals are off by year (+6.0 points for 2013 and earlier, -3.5 for 2014), so the year needs the dummies. They go from -7.4 for 2014 to +3.6 for 2023 against 2013 and earlier. For the three log features the mean residual by tenth stays within about 1.7 points of zero.
+6. Independence: 53% of train games are from a developer with more than one game in train. Standard errors clustered by developer give the same answer at 0.05 for every feature.
+7. Normal residuals: no. There's a long negative tail (skew -0.91), since a share can't go above 100 and a game can be received far worse than its features suggest. With 25,502 games the coefficient estimates are still close to normal, so the intervals are fine, but a prediction for one game wouldn't be.
+8. Equal variance: no. Breusch-Pagan p is about 10^-199, and the residual spread falls from 15.7 points for games with 50 to 86 reviews to 11.5 for 1,468 reviews or more, because a share from few reviews is noisier. The model uses HC3 standard errors, which allow for that.
+9. These are associations. A studio that adds Steam Cloud shouldn't expect 4 points from it, since games with Steam Cloud may differ in ways the data doesn't show.
