@@ -73,3 +73,22 @@ The charts are in notebooks/03_eda.ipynb and reports/figures. Rates are for the 
 9. A developer's second game does better than a first, 57.3% against 54.0%, but the rate doesn't keep rising with more games, and 59% of labelled games are a developer's first. Developers with many labelled games range from 0% (Ripknot Systems, 45 games) to 81.2% (Kairosoft, 48), so the developer matters, but the count of earlier games only picks up part of it.
 10. Outliers: 240 games have 100,000 reviews or more and 83.3% are well reviewed. A few big games carry an old date, such as Counter-Strike 2, which is dated 2012 like the game it replaced. Price needs a cap or bands because of games like the five at 199.99 with 51 to 66 reviews each.
 11. Tags (not used in the models): survival, crafting, open world and PvP sit at 42% to 46%, and tags about tone and art style (emotional, romance, hand-drawn, cute, visual novel) at 73% to 79%.
+
+## Hypothesis tests, 30 Nov 2026
+
+notebooks/04_hypothesis_tests.ipynb, on the 30,201 labelled games. The significance level is 0.05, or 0.01 per test with a Bonferroni correction for five tests. I take 5 percentage points as the smallest difference a studio would act on.
+
+| Test | H0 | Difference (with minus without) | 95% CI | p-value | Effect size |
+| --- | --- | --- | --- | --- | --- |
+| Welch t-test, early access | Same mean positive share | -4.7 points (74.2% vs 78.9%) | -5.5 to -4.0 | 5 x 10^-34 | Cohen's d -0.29 |
+| Chi-square, free | Well reviewed is independent of free | -8.5 points (47.9% vs 56.3%) | -10.2 to -6.8 | 2 x 10^-23 | Cramér's V 0.057 |
+| Chi-square, Mac | Independent of Mac support | +9.2 points (61.8% vs 52.7%) | 7.9 to 10.4 | 1 x 10^-46 | V 0.083 |
+| Chi-square, Linux | Independent of Linux support | +9.2 points (62.7% vs 53.5%) | 7.8 to 10.6 | 1 x 10^-35 | V 0.072 |
+| Chi-square, in-app purchases | Independent of in-app purchases | -28.1 points (28.2% vs 56.3%) | -30.7 to -25.4 | 2 x 10^-78 | V 0.108 |
+
+1. Every H0 is rejected, at 0.05 and at 0.01. With groups this big, even a one-point difference would be significant, so the p-values say little about size. The differences and intervals do that.
+2. Free, Mac, Linux and in-app purchases are past 5 points. Early access is right at the line on the positive share (4.7 points, 4.0 to 5.5), and further past it on the well-reviewed rate (43.9% against 56.1%), since a lot of games sit near 80% and a small shift moves many of them across.
+3. The effect sizes are small: Cohen's d -0.29 for early access and Cramér's V 0.06 to 0.11 for the rest. Each feature on its own explains little of which games do well, even where the gap in the rate is big for a studio.
+4. The assumptions hold. The groups are different games, the t-test is Welch's since the variances differ (0.174 and 0.152 standard deviation), the Mann-Whitney test agrees with it (p about 6 x 10^-36), and the smallest expected count in the chi-square tables is 515.
+5. Release year changes every difference. The early access gap shrinks from 10.4 points for 2014 to 2018 games to 3.9 for 2022 to 2024. The Mac and Linux gaps are 12 to 18 points inside each year group from 2014 on, bigger than overall, because those versions were more common in the older years when fewer games were well reviewed. Free games fall further behind from 2022 (12.6 points), and in-app purchases are 31 to 38 points behind from 2019.
+6. None of this shows cause. Mac and Linux versions may come from studios with more money, and those games also reach 50 reviews more often. The regression in step 6 puts the features and the year in together.
