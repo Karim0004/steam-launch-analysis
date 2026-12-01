@@ -214,3 +214,7 @@ Limitations and ethics:
 11. The review counts aren't all from the same day (step 5), and a positive share from 50 reviews is noisy. Reviews also stand in for reception and say nothing about sales.
 12. Everything here is an association. Holding the other features fixed takes out what the data shows, but not budget, team size, marketing or how good the game is, which the data doesn't have.
 13. The data has no personal information, only public store pages. Developer names are only used to keep each developer's games in one fold and to count their earlier releases, and no developer is scored or named as a failure. Scored this way, the model would favour games that look like past successes, so it would be a poor tool for judging an unusual game, and it shouldn't be used to decide which studios to fund.
+
+## README and summary, 1 Dec 2026
+
+The README now follows PACE, with the data source and revision, the leakage list, the ethics note, the hypothesis tests, the regression checks, the results table, the warning list, what didn't work, limitations and how to run. The one-page executive summary is in reports/. Notebook 09 now ends by saving data/scored_test_games.csv (one row per 2024 game with its XGBoost score, its tenth of the scores and whether it's on the warning list) and data/test_features_long.csv (one row per game and feature) for the Power BI page.
