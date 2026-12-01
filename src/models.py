@@ -1,9 +1,12 @@
 import pandas as pd
 from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict, cross_validate
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
+from xgboost import XGBClassifier
 
 SCORING = ["roc_auc", "accuracy", "precision", "recall", "f1"]
 
@@ -19,6 +22,18 @@ def majority():
 
 def logistic(C=1.0):
     return make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=2000))
+
+
+def decision_tree(**params):
+    return DecisionTreeClassifier(random_state=0, **params)
+
+
+def random_forest(**params):
+    return RandomForestClassifier(n_estimators=300, n_jobs=-1, random_state=0, **params)
+
+
+def xgboost(**params):
+    return XGBClassifier(subsample=0.8, colsample_bytree=0.8, n_jobs=-1, random_state=0, **params)
 
 
 def cv_scores(model, X, y, groups):

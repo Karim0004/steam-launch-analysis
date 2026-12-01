@@ -154,3 +154,22 @@ notebooks/07_logistic_regression.ipynb, with src/models.py (`folds()`, `majority
 5. Which metric matters. A studio would use this to check a plan before launch, and the costly mistake is being told a game will be well reviewed when it won't, because nothing gets changed. That's a false positive, so precision on the well-reviewed class matters most, with recall on the other class (56.5%) as the share of bad launches the model warns about. ROC-AUC is the measure for comparing models, because it doesn't depend on the threshold and the threshold has to move for 2024 anyway (67.4% well reviewed against 52.8% in train).
 6. F1 on the well-reviewed class can't be used to pick a model here. The majority class beats the logistic regression on it, 0.691 against 0.682, just by calling every game well reviewed.
 7. The odds ratios follow the linear regression. Workshop 1.70, Steam Cloud 1.58, Mac 1.42, VR only 1.40, price 5 to 9.99 1.38 and full controller support 1.37 raise the odds the most, and MMO 0.44, in-app purchases 0.48, 40 and up 0.56 and early access 0.60 lower them the most. Each later year multiplies the odds by 1.15.
+
+## Tree models and the test run, 1 Dec 2026
+
+notebooks/08_tree_models.ipynb, with `decision_tree()`, `random_forest()` and `xgboost()` added to src/models.py. Each model was tuned with GridSearchCV on the grouped folds, scored on ROC-AUC.
+
+| Model | Best settings | CV ROC-AUC | Test ROC-AUC |
+| --- | --- | ---: | ---: |
+| Logistic regression | C = 1 | 0.691 | 0.676 |
+| Decision tree | depth 10, 200 games per leaf | 0.665 | 0.656 |
+| Random forest | 300 trees, full depth, 5 per leaf, sqrt of the features per split | 0.713 | 0.710 |
+| XGBoost | 500 trees, depth 5, learning rate 0.03 | 0.719 | 0.707 |
+
+1. Grids: the tree tried depths 4 to 12 and leaves of 20 to 200 games (20 settings), the forest depths 8, 12, 16 and full with leaves of 5, 20 and 50 and two feature shares (24), and XGBoost 200 or 500 trees, depths 3, 5 and 7 and learning rates 0.03 and 0.1 (12). The best settings were ahead of the next ones by less than 0.004, so the tuning mattered less than the kind of model.
+2. XGBoost is the champion, chosen on CV ROC-AUC (0.719 against 0.713 for the forest). It also has the best CV precision, 0.672 against 0.649 for the logistic regression, at the same recall. A single tree is behind the logistic regression on every measure.
+3. The test set has one release year, so the year can't help to rank inside it. Scored inside each year from 2019 to 2023, the out-of-fold ROC-AUC is 0.694 to 0.710 for XGBoost and 0.663 to 0.695 for the logistic regression. That's the fair comparison for the test scores.
+4. The test run, once: XGBoost 0.707 ROC-AUC, in line with its within-year CV scores. The forest is at 0.710, 0.003 ahead, which is inside the spread between folds (standard deviation about 0.007), so the champion stays as chosen. The logistic regression is at 0.676 and the tree at 0.656.
+5. The year trend, as expected in step 5: 67.4% of 2024 games are well reviewed, the logistic regression predicts 68.0% on average because it carries the trend on, and the trees predict 61.6% to 63.4% because they treat 2024 like 2023. That's why the logistic regression has a test recall of 0.948 at 0.5 and XGBoost 0.858. The threshold gets set properly in step 9.
+6. XGBoost precision on test is 0.739: of the 2024 games it calls well reviewed, 73.9% are, against 67.4% for a guess.
+7. XGBoost's gain puts MMO and Steam Cloud first (0.091 each), then in-app purchases, Mac, the year, simulation, strategy and early access, the same features the regressions picked out. Permutation importance on the test games puts the number of languages first (a drop of 0.035 in ROC-AUC when it's shuffled), then simulation, full controller support, Mac and action. Languages had no clear coefficient in either regression, so XGBoost uses it in a way a straight line can't.
