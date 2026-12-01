@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "f4cce4df21ec94d40b22",
+  "position": {
+    "x": 40,
+    "y": 15,
+    "z": 0,
+    "height": 105,
+    "width": 1840,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Steam games released in 2024: reviews and the warning list",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "20pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The 3,192 games from 2024 with 50 or more reviews, scored by the XGBoost model trained on games up to 2023. A game is well reviewed at 80% positive or more. Tenth 1 has the lowest scores, and the warning list is the lowest quarter. The feature chart compares games with and without each feature, with nothing else held fixed.",
+                    "textStyle": {
+                      "fontSize": "12pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

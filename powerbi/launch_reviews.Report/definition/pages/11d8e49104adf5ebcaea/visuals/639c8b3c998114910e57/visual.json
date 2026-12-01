@@ -1,0 +1,112 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "639c8b3c998114910e57",
+  "position": {
+    "x": 40,
+    "y": 130,
+    "z": 1000,
+    "height": 120,
+    "width": 1840,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "games"
+                    }
+                  },
+                  "Property": "Games"
+                }
+              },
+              "queryRef": "games.Games",
+              "nativeQueryRef": "Games"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "games"
+                    }
+                  },
+                  "Property": "Well reviewed"
+                }
+              },
+              "queryRef": "games.Well reviewed",
+              "nativeQueryRef": "Well reviewed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "games"
+                    }
+                  },
+                  "Property": "On the warning list"
+                }
+              },
+              "queryRef": "games.On the warning list",
+              "nativeQueryRef": "On the warning list"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "games"
+                    }
+                  },
+                  "Property": "Not well reviewed on the list"
+                }
+              },
+              "queryRef": "games.Not well reviewed on the list",
+              "nativeQueryRef": "Not well reviewed on the list"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "games"
+                    }
+                  },
+                  "Property": "Not well reviewed, all games"
+                }
+              },
+              "queryRef": "games.Not well reviewed, all games",
+              "nativeQueryRef": "Not well reviewed, all games"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "games.Games"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

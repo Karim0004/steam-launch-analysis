@@ -126,6 +126,14 @@ These are bigger than the linear regression's coefficients because many games si
 
 The model is best for adventure (0.724) and action games (0.717) and weakest for RPGs and strategy (0.647 each). Of the 320 games in the top tenth of scores, 27 weren't well reviewed, and 18 of those still had 70% or more positive reviews. It also does better on games with more reviews (0.674 for 50 to 90 reviews, 0.738 for more than 666), since a share from few reviews is noisier.
 
+### Power BI page
+
+![Launch reviews page in Power BI](powerbi/launch_reviews.png)
+
+[launch_reviews.pbip](powerbi/launch_reviews.pbip) is a one-page Power BI report on the 3,192 scored games from 2024. It shows the well-reviewed rate and the predicted rate in each tenth of the scores, the share of the badly received games caught as more of the lowest tenths are added, the well-reviewed rate by price, and the rate with and without each of nine features. The cards match the notebook: 798 games on the warning list, 54.5% of them not well reviewed against 32.6% of all 2024 games.
+
+The price and feature charts are plain rates on the 2024 games, with nothing held fixed, so they don't match the effects table above. Games under 5 were well reviewed 69.6% of the time in 2024 and the 26 games at 40 and up 69.2%, against 55.2% for free games.
+
 ### What didn't work
 
 A single decision tree was behind the logistic regression on every measure. Tuning mattered less than the kind of model: within each grid, the best settings were less than 0.004 ahead of the next ones, and the logistic regression's C changed nothing from 0.01 to 10. The year as a straight line didn't fit, because the well-reviewed rate dips in 2014 and then rises, so the logistic model has a flag for games from before 2014 (+0.010 ROC-AUC). The number of languages looked important in the EDA and in XGBoost's permutation importance, but once the other features are fixed it gives no pattern a studio could use.
@@ -148,3 +156,4 @@ The well-reviewed rate has risen every year since 2014, so the model needs refit
    ```
 
 4. Run the notebooks in `notebooks/` in order, from 01 to 09. Notebook 08 runs the grid searches and takes the longest. Notebook 09 saves the scored test games to `data/` for Power BI. Figures are saved to `reports/figures/`.
+5. For the Power BI page, open `powerbi/launch_reviews.pbip` in Power BI Desktop after notebook 09 has saved `data/scored_test_games.csv` and `data/test_features_long.csv`. The queries read the files by their full path, so change the path in each Source step to your own folder and refresh.

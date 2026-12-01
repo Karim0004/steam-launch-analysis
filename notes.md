@@ -218,3 +218,13 @@ Limitations and ethics:
 ## README and summary, 1 Dec 2026
 
 The README now follows PACE, with the data source and revision, the leakage list, the ethics note, the hypothesis tests, the regression checks, the results table, the warning list, what didn't work, limitations and how to run. The one-page executive summary is in reports/. Notebook 09 now ends by saving data/scored_test_games.csv (one row per 2024 game with its XGBoost score, its tenth of the scores and whether it's on the warning list) and data/test_features_long.csv (one row per game and feature) for the Power BI page.
+
+## Power BI page, 1 Dec 2026
+
+powerbi/launch_reviews.pbip is a one-page report on data/scored_test_games.csv and data/test_features_long.csv, which notebook 09 saves at the end. It's saved as a Power BI project, so the model and the report are text files in the repo.
+
+1. The cards match the decision notebook: 3,192 games, 67.4% well reviewed, 798 on the warning list, 54.5% of the list not well reviewed against 32.6% of all 2024 games.
+2. Tenth 1 has the lowest scores. The column chart puts the well-reviewed rate next to the mean score in each tenth, so the calibration gap shows: the predicted bar is under the actual one in every tenth.
+3. The line adds up the badly received games from tenth 1 upwards. The warning list is the first two and a half tenths.
+4. The price and feature charts are plain rates on the 2024 games with nothing held fixed. Under 5 (69.6%) and 40 and up (69.2%) are at the top on price there, and free games at 55.2%. That's different from the effects table, where the other features are held fixed, and the 40 and up band has only 26 games in 2024.
+5. The feature chart uses a second table with one row per game and feature, so the nine features can share one axis. It has no relationship to the games table and isn't filtered by it.

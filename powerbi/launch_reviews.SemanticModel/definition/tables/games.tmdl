@@ -1,0 +1,107 @@
+table games
+	lineageTag: b5e6d07e-a05d-48b6-a10f-609a67f0a88a
+
+	measure Games = COUNTROWS(games)
+		formatString: #,0
+		lineageTag: a2552acf-8423-49a8-815f-155f20fafdc3
+
+	measure 'Well reviewed' = AVERAGE(games[well_reviewed])
+		formatString: 0.0%
+		lineageTag: 7a2926e2-004b-44fa-b005-eae8223aa633
+
+	measure Predicted = AVERAGE(games[score])
+		formatString: 0.0%
+		lineageTag: 79771197-712c-498a-9a25-642ac4089d6a
+
+	measure 'On the warning list' = SUM(games[on_warning_list])
+		formatString: #,0
+		lineageTag: 1a35c0ce-8dc3-4c77-bddd-ecdc7850824f
+
+	measure 'Not well reviewed on the list' = CALCULATE(1 - AVERAGE(games[well_reviewed]), games[on_warning_list] = 1)
+		formatString: 0.0%
+		lineageTag: a30cd916-2042-42a5-baf4-cff787e9770e
+
+	measure 'Not well reviewed, all games' = 1 - [Well reviewed]
+		formatString: 0.0%
+		lineageTag: 22f6011c-385e-4793-b357-3475278e9936
+
+	measure 'Badly received caught' = VAR d = MAX(games[decile]) RETURN DIVIDE(CALCULATE(COUNTROWS(games) - SUM(games[well_reviewed]), games[decile] <= d), CALCULATE(COUNTROWS(games) - SUM(games[well_reviewed]), ALL(games[decile])))
+		formatString: 0.0%
+		lineageTag: aafba41d-b7de-4264-a68e-7fccadbbaf10
+
+	column app_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 87ea800a-8919-4d87-8808-2d6f7d27ec91
+		summarizeBy: none
+		sourceColumn: app_id
+
+	column name
+		dataType: string
+		lineageTag: ca5140ec-72d7-435a-8767-65a927ad5106
+		summarizeBy: none
+		sourceColumn: name
+
+	column release_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 87b1215a-59d6-4312-926d-522b46c97d1b
+		summarizeBy: none
+		sourceColumn: release_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column price_band
+		dataType: string
+		lineageTag: 28c4a7c5-f793-44f5-bab7-f01500a654a9
+		summarizeBy: none
+		sourceColumn: price_band
+		sortByColumn: price_band_no
+
+	column price_band_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8cb26a8f-6a89-45e5-a9f9-12268dc0ae92
+		summarizeBy: none
+		sourceColumn: price_band_no
+
+	column well_reviewed
+		dataType: int64
+		formatString: 0
+		lineageTag: 72720880-6d44-4b5b-9701-28fc596a6d05
+		summarizeBy: sum
+		sourceColumn: well_reviewed
+
+	column score
+		dataType: double
+		lineageTag: b58eed93-e630-4ce2-b187-d62bb46f26b3
+		summarizeBy: sum
+		sourceColumn: score
+
+	column decile
+		dataType: int64
+		formatString: 0
+		lineageTag: 62cae113-e6e5-4eab-98d3-08a49e4819f0
+		summarizeBy: none
+		sourceColumn: decile
+
+	column on_warning_list
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cd817b3-9bba-43b8-8ffa-a614a1a9c544
+		summarizeBy: sum
+		sourceColumn: on_warning_list
+
+	partition games = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("P:\Data Science Projects\Steam Launch Analysis\data\scored_test_games.csv"),[Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"app_id", Int64.Type}, {"name", type text}, {"release_date", type date}, {"price_band", type text}, {"price_band_no", Int64.Type}, {"well_reviewed", Int64.Type}, {"score", type number}, {"decile", Int64.Type}, {"on_warning_list", Int64.Type}})
+				in
+					#"Changed Type"
+
+	annotation PBI_ResultType = Table
+

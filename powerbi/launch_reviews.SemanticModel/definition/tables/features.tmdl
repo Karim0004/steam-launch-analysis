@@ -1,0 +1,50 @@
+table features
+	lineageTag: e24993f4-9bd2-485f-b28f-6c83360467ff
+
+	measure 'With the feature' = CALCULATE(AVERAGE(features[well_reviewed]), features[has_feature] = 1)
+		formatString: 0.0%
+		lineageTag: 3c74e339-e455-433f-bd9a-a5bd282b04e5
+
+	measure 'Without it' = CALCULATE(AVERAGE(features[well_reviewed]), features[has_feature] = 0)
+		formatString: 0.0%
+		lineageTag: b8af266d-2a4c-4df6-9b07-fc768efb0f61
+
+	column app_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 67d39df2-1c37-49d5-b525-d16ae6b5544c
+		summarizeBy: none
+		sourceColumn: app_id
+
+	column feature
+		dataType: string
+		lineageTag: aa515a20-5e84-4894-ba62-21161f156b28
+		summarizeBy: none
+		sourceColumn: feature
+
+	column has_feature
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c893082-6535-4225-ada7-07aacc22c3b8
+		summarizeBy: sum
+		sourceColumn: has_feature
+
+	column well_reviewed
+		dataType: int64
+		formatString: 0
+		lineageTag: 01b5e4a0-2baa-4b93-8c0b-7ef447e177af
+		summarizeBy: sum
+		sourceColumn: well_reviewed
+
+	partition features = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("P:\Data Science Projects\Steam Launch Analysis\data\test_features_long.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"app_id", Int64.Type}, {"feature", type text}, {"has_feature", Int64.Type}, {"well_reviewed", Int64.Type}})
+				in
+					#"Changed Type"
+
+	annotation PBI_ResultType = Table
+
