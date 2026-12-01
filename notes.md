@@ -173,3 +173,44 @@ notebooks/08_tree_models.ipynb, with `decision_tree()`, `random_forest()` and `x
 5. The year trend, as expected in step 5: 67.4% of 2024 games are well reviewed, the logistic regression predicts 68.0% on average because it carries the trend on, and the trees predict 61.6% to 63.4% because they treat 2024 like 2023. That's why the logistic regression has a test recall of 0.948 at 0.5 and XGBoost 0.858. The threshold gets set properly in step 9.
 6. XGBoost precision on test is 0.739: of the 2024 games it calls well reviewed, 73.9% are, against 67.4% for a guess.
 7. XGBoost's gain puts MMO and Steam Cloud first (0.091 each), then in-app purchases, Mac, the year, simulation, strategy and early access, the same features the regressions picked out. Permutation importance on the test games puts the number of languages first (a drop of 0.035 in ROC-AUC when it's shuffled), then simulation, full controller support, Mac and action. Languages had no clear coefficient in either regression, so XGBoost uses it in a way a straight line can't.
+
+## Decision, 1 Dec 2026
+
+notebooks/09_decision.ipynb, with three charts in reports/figures (warning_list.png, calibration.png, languages_effect.png). The champion is refitted with the same settings, and nothing is fitted on the test games.
+
+What the features mean for a studio, in points of the well-reviewed rate. Every train game is given the feature and then not given it, everything else kept the same, and the average predicted probabilities are compared:
+
+| Feature | XGBoost | Logistic regression |
+| --- | ---: | ---: |
+| Early access | -12.3 | -11.5 |
+| In-app purchases | -9.7 | -16.2 |
+| Price 40 and up (against under 5) | -8.0 | -12.7 |
+| Free (against under 5) | +2.3 | +4.0 |
+| Price 5 to 9.99 (against under 5) | +6.3 | +7.2 |
+| Price 10 to 19.99 (against under 5) | +4.2 | +6.0 |
+| Linux version | +5.4 | +3.8 |
+| Mac version | +7.4 | +7.7 |
+| Full controller support | +7.5 | +6.9 |
+| Steam Cloud | +10.4 | +10.3 |
+| 10 languages (against 1) | -3.9 | -1.3 |
+
+Results:
+
+1. The two models agree on the direction of every feature. For a studio the clearest messages are that early access and in-app purchases go with about 10 to 16 points less, prices of 5 to 20 with 4 to 7 points more than under 5, and Steam Cloud, controller support and a Mac version with 7 to 10 points more.
+2. These gaps are bigger than the positive-share coefficients in step 6 (early access -4.9 points of share, -12 points of the well-reviewed rate) because many games sit just above or below 80%, and a small change in the share moves a lot of them across the line.
+3. The number of languages gives no usable pattern. The plain rise in the EDA (53.4% to 64.6%) goes away once the other features are fixed: the logistic regression falls slightly with more languages, and XGBoost jumps around (55.6% for one, 48.5% for eight, 62.9% for twenty). Its high permutation importance in step 8 comes from those jumps.
+4. The probabilities can't be read as chances on 2024 games. The order is right (every tenth of the scores has a higher actual rate than the one below, from 34.1% to 91.6%), but every tenth is 1.4 to 8.0 points under the actual rate, since the trees can't follow the rise into 2024.
+5. So the model is used as a ranking: a warning list of the quarter of games with the lowest scores. On the 2024 games, 54.5% of that list weren't well reviewed, against 32.6% of all 2024 games (1.7 times as likely), and it holds 41.8% of all the games that weren't well reviewed. The logistic regression's list gets 50.3% and 38.6%.
+6. The list picks out games that end up just under the line more than disasters. Its median positive share is 78.7%, against 86.4% for all 2024 games.
+7. Where it's wrong: ROC-AUC is 0.724 for adventure and 0.717 for action games but 0.647 for RPGs and strategy. 27 of the 320 games in the top tenth of scores (8.4%) weren't well reviewed, and 18 of those 27 still had 70% or more positive reviews. ROC-AUC goes from 0.674 for games with 50 to 90 reviews to 0.738 for more than 666, since the label is less certain with fewer reviews.
+
+For a studio planning a game, my recommendation is to treat the model as a check, not a forecast. If a plan lands on the warning list, look again at the things that go with it (early access, in-app purchases, a price under 5 or over 40, no cloud saves or controller support), knowing that the store page explains only part of how a game is received (R² 0.175 in step 6, ROC-AUC 0.707 on 2024).
+
+Limitations and ethics:
+
+8. Only games still on the store when the data was collected are in it. Games that were taken down are missing, and if those were mostly badly received, the well-reviewed rate of the older years is flattered.
+9. The label only exists for games with 50 or more reviews, which is 17.9% of 2024 releases. The model says nothing about whether a game gets noticed at all, which is the bigger problem for most small studios.
+10. The store pages, prices and early access status are from 2026, not from launch. A game that sells has more reason to add a Mac version, languages or controller support later, so some of the positive features may be a result of doing well, not a cause.
+11. The review counts aren't all from the same day (step 5), and a positive share from 50 reviews is noisy. Reviews also stand in for reception and say nothing about sales.
+12. Everything here is an association. Holding the other features fixed takes out what the data shows, but not budget, team size, marketing or how good the game is, which the data doesn't have.
+13. The data has no personal information, only public store pages. Developer names are only used to keep each developer's games in one fold and to count their earlier releases, and no developer is scored or named as a failure. Scored this way, the model would favour games that look like past successes, so it would be a poor tool for judging an unusual game, and it shouldn't be used to decide which studios to fund.
